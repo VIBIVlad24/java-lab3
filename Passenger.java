@@ -12,7 +12,20 @@ public class Passenger {
         this.startFloor = startFloor;
         this.targetFloor = targetFloor;
         this.weight = weight;
+        // Если целевой этаж выше стартового — едем вверх, иначе вниз
         this.direction = targetFloor > startFloor ? Direction.UP : Direction.DOWN;
     }
-    // Геттеры...
+
+    // Геттеры (сеттеров нет, объект неизменяемый)
+    public int getId() { return id; }
+    public int getStartFloor() { return startFloor; }
+    public int getTargetFloor() { return targetFloor; }
+    public int getWeight() { return weight; }
+    public Direction getDirection() { return direction; }
+
+    @Override
+    public String toString() {
+        return String.format("Пассажир #%d (с %d на %d, вес: %d кг, направление: %s)",
+                id, startFloor, targetFloor, weight, direction);
+    }
 }
