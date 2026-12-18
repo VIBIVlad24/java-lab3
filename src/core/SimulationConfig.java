@@ -1,4 +1,4 @@
-package com.lift.core;
+package core;
 
 public class SimulationConfig {
     private final int floorsCount;         // N этажей

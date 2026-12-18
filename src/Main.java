@@ -1,6 +1,4 @@
-package com.lift;
-
-import com.lift.core.*;
+import core.*;
 import java.util.ArrayList;
 import java.util.List;
 

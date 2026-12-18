@@ -1,8 +1,8 @@
-package com.lift.core;
+package core;
 
-import com.lift.model.Direction;
-import com.lift.model.Passenger;
-import com.lift.model.Request;
+import model.Direction;
+import model.Passenger;
+import model.Request;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 

@@ -1,4 +1,4 @@
-package com.lift.core;
+package core;
 
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;

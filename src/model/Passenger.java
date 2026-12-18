@@ -1,4 +1,4 @@
-package com.lift.model;
+package model;
 
 public class Passenger {
     private final int id;

@@ -1,6 +1,6 @@
-package com.lift.core;
+package core;
 
-import com.lift.model.Request;
+import model.Request;
 import java.util.List;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;

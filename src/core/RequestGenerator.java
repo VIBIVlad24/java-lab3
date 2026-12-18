@@ -1,7 +1,7 @@
-package com.lift.core;
+package core;
 
-import com.lift.model.Passenger;
-import com.lift.model.Request;
+import model.Passenger;
+import model.Request;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
 
