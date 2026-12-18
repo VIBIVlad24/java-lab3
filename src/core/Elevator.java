@@ -47,12 +47,11 @@ public class Elevator implements Runnable {
 
                 if (target != currentFloor) {
                     moveToward(target);
-                    Thread.sleep(500);
                 } else {
                     state = Direction.IDLE;
                     synchronized (this) {
-                        if (assignedRequests.isEmpty() && passengersInside.isEmpty() && running) {
-                            wait(500);
+                    while (running && assignedRequests.isEmpty() && passengersInside.isEmpty()) {
+                        wait();
                         }
                     }
                 }
