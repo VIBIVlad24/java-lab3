@@ -32,6 +32,7 @@ public class Main {
             t.start();
         }
         Thread dispatcherThread = new Thread(dispatcher, "Dispatcher");
+        dispatcher.setDispatcherThread(dispatcherThread);
         Thread generatorThread = new Thread(generator, "Generator");
         threads.add(dispatcherThread);
         threads.add(generatorThread);
@@ -49,10 +50,14 @@ public class Main {
         elevators.forEach(Elevator::stop);
 
         // Прерываем потоки, чтобы разбудить их, если они ждут
-        generatorThread.interrupt();
-        dispatcherThread.interrupt();
-        threads.forEach(Thread::interrupt);
-
+        generator.stop();
+        dispatcher.stop();
+        elevators.forEach(Elevator::stop);
+        
+        for (Thread t : threads) {
+            t.interrupt();
+        }
+        
         // Ждем завершения всех потоков (опционально, с таймаутом)
         for (Thread t : threads) {
             t.join(2000);
