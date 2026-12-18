@@ -18,7 +18,7 @@ public class Main {
         List<Elevator> elevators = new ArrayList<>();
 
         for (int i = 1; i <= config.getElevatorsCount(); i++) {
-            elevators.add(new Elevator(i, config.getElevatorCapacity(), config.getFloorsCount()));
+            elevators.add(new Elevator(i, config.getElevatorCapacity(), config.getFloorsCount(), statistics));
         }
 
         Dispatcher dispatcher = new Dispatcher(elevators, statistics);
