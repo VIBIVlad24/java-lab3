@@ -18,9 +18,7 @@ public class Elevator implements Runnable {
     private volatile Direction state = Direction.IDLE;
     private volatile boolean running = true;
 
-    // Список запросов, назначенных этому лифту
     private final List<Request> assignedRequests = new CopyOnWriteArrayList<>();
-    // Список пассажиров внутри
     private final List<Request> passengersInside = new CopyOnWriteArrayList<>();
 
     public Elevator(int id, int maxWeight, int floorsCount, Statistics statistics) {
@@ -30,10 +28,11 @@ public class Elevator implements Runnable {
         this.statistics = statistics;
     }
 
-    // Метод для диспетчера: назначить запрос
     public void addRequest(Request request) {
         assignedRequests.add(request);
-        // TODO: Уведомить лифт (например, через wait/notify), что есть работа
+        synchronized (this) {
+            notifyAll();
+        }
     }
 
     @Override
@@ -44,19 +43,18 @@ public class Elevator implements Runnable {
                 alightPassengers();
                 boardPassengers();
 
-                int target = currentFloor;
-                if (!passengersInside.isEmpty()) {
-                    target = passengersInside.get(0).getPassenger().getTargetFloor();
-                } else if (!assignedRequests.isEmpty()) {
-                    target = assignedRequests.get(0).getPassenger().getStartFloor();
-                }
+                int target = determineTargetFloor();
 
                 if (target != currentFloor) {
                     moveToward(target);
                     Thread.sleep(500);
                 } else {
                     state = Direction.IDLE;
-                    Thread.sleep(200);
+                    synchronized (this) {
+                        if (assignedRequests.isEmpty() && passengersInside.isEmpty() && running) {
+                            wait(500);
+                        }
+                    }
                 }
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
@@ -64,6 +62,47 @@ public class Elevator implements Runnable {
             }
         }
         System.out.println("Лифт #" + id + " остановлен.");
+    }
+
+    private int determineTargetFloor() {
+        Integer best = null;
+        int bestDist = Integer.MAX_VALUE;
+
+        for (Request r : passengersInside) {
+            int floor = r.getPassenger().getTargetFloor();
+            if (isInDirection(floor)) {
+                int dist = Math.abs(floor - currentFloor);
+                if (dist < bestDist) { bestDist = dist; best = floor; }
+            }
+        }
+        for (Request r : assignedRequests) {
+            int floor = r.getPassenger().getStartFloor();
+            if (isInDirection(floor)) {
+                int dist = Math.abs(floor - currentFloor);
+                if (dist < bestDist) { bestDist = dist; best = floor; }
+            }
+        }
+        if (best != null) return best;
+
+        for (Request r : passengersInside) {
+            int floor = r.getPassenger().getTargetFloor();
+            if (floor == currentFloor) continue;
+            int dist = Math.abs(floor - currentFloor);
+            if (dist < bestDist) { bestDist = dist; best = floor; }
+        }
+        for (Request r : assignedRequests) {
+            int floor = r.getPassenger().getStartFloor();
+            if (floor == currentFloor) continue;
+            int dist = Math.abs(floor - currentFloor);
+            if (dist < bestDist) { bestDist = dist; best = floor; }
+        }
+        return best != null ? best : currentFloor;
+    }
+
+    private boolean isInDirection(int floor) {
+        if (state == Direction.UP) return floor > currentFloor;
+        if (state == Direction.DOWN) return floor < currentFloor;
+        return false;
     }
 
     private void boardPassengers() {
@@ -114,11 +153,11 @@ public class Elevator implements Runnable {
 
     public void stop() {
         running = false;
-        // Если лифт спит в wait, его нужно разбудить:
-        // synchronized(this) { notifyAll(); }
+        synchronized (this) {
+            notifyAll();
+        }
     }
 
-    // Геттеры для состояния (нужны диспетчеру для алгоритма распределения)
     public int getId() { return id; }
     public int getCurrentFloor() { return currentFloor; }
     public int getCurrentWeight() { return currentWeight; }
