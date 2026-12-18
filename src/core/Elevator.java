@@ -8,6 +8,8 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 public class Elevator implements Runnable {
+    private static final int FLOOR_TRAVEL_TIME_MS = 500;
+
     private final int id;
     private final int maxWeight;
     private final int floorsCount;
@@ -50,8 +52,8 @@ public class Elevator implements Runnable {
                 } else {
                     state = Direction.IDLE;
                     synchronized (this) {
-                    while (running && assignedRequests.isEmpty() && passengersInside.isEmpty()) {
-                        wait();
+                        while (running && assignedRequests.isEmpty() && passengersInside.isEmpty()) {
+                            wait();
                         }
                     }
                 }
@@ -139,12 +141,14 @@ public class Elevator implements Runnable {
         passengersInside.removeAll(toRemove);
     }
 
-    private void moveToward(int targetFloor) {
+    private void moveToward(int targetFloor) throws InterruptedException {
         if (targetFloor > currentFloor && currentFloor < floorsCount) {
             state = Direction.UP;
+            Thread.sleep(FLOOR_TRAVEL_TIME_MS);
             currentFloor++;
         } else if (targetFloor < currentFloor && currentFloor > 1) {
             state = Direction.DOWN;
+            Thread.sleep(FLOOR_TRAVEL_TIME_MS);
             currentFloor--;
         }
         System.out.println("Лифт #" + id + " -> этаж " + currentFloor + " (" + state + ")");
