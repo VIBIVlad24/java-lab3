@@ -38,15 +38,33 @@ public class Elevator implements Runnable {
         System.out.println("Лифт #" + id + " запущен (грузоподъемность " + maxWeight + " кг).");
         while (running) {
             try {
-                // TODO: Логика движения, открытия дверей, посадки/высадки
-                // Пока просто спим, чтобы поток не жрал CPU
-                Thread.sleep(1000);
+                if (!assignedRequests.isEmpty()) {
+                    int target = assignedRequests.get(0).getPassenger().getStartFloor();
+                    if (target != currentFloor) {
+                        moveToward(target);
+                    }
+                    Thread.sleep(500);
+                } else {
+                    state = Direction.IDLE;
+                    Thread.sleep(200);
+                }
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 break;
             }
         }
         System.out.println("Лифт #" + id + " остановлен.");
+    }
+
+    private void moveToward(int targetFloor) {
+        if (targetFloor > currentFloor && currentFloor < floorsCount) {
+            state = Direction.UP;
+            currentFloor++;
+        } else if (targetFloor < currentFloor && currentFloor > 1) {
+            state = Direction.DOWN;
+            currentFloor--;
+        }
+        System.out.println("Лифт #" + id + " -> этаж " + currentFloor + " (" + state + ")");
     }
 
     public void stop() {
