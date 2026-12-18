@@ -32,7 +32,6 @@ public class Main {
             t.start();
         }
         Thread dispatcherThread = new Thread(dispatcher, "Dispatcher");
-        dispatcher.setDispatcherThread(dispatcherThread);
         Thread generatorThread = new Thread(generator, "Generator");
         threads.add(dispatcherThread);
         threads.add(generatorThread);
